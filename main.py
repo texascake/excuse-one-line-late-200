@@ -29,6 +29,10 @@ def _validate(text):
 
 def _write_and_verify(text, path):
     """Write text to path, then read it back and confirm it round-trips."""
+    # A trailing newline is written so the file ends cleanly for tools that
+    # expect one, but it is not part of the entry: verification strips only
+    # that newline back off before comparing, so the entry itself stays one
+    # line of exactly the validated text.
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(text + "\n")

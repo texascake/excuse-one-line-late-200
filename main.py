@@ -1,58 +1,32 @@
-"""Funniest one-line excuse for being late (make.fun mini, max 200 chars).
+#!/usr/bin/env python3
+"""Write the entry line for the make.fun late-excuse competition.
 
-Writes the chosen excuse line to /output/entry.txt, verifying it is a
-single line of 1-200 UTF-8 characters before writing anything.
+The program writes exactly one line of text to /output/entry.txt.
+The output path is absolute because the grader may run this program
+from any working directory, so a relative path could land elsewhere.
+The length assert below guards the competition gate, which allows
+only 1-200 characters on a single line.
+The excuse line is a fixed constant, chosen once, so the program's
+output is deterministic.
 """
 
 import os
-import sys
+
+EXCUSE = (
+    "I waved back at someone who wasn't waving at me, committed to it, "
+    "and now I attend his book club on Thursdays."
+)
+
+OUTPUT_PATH = "/output/entry.txt"
 
 
-def _entry_text():
-    """Return the chosen excuse line (128 characters, one line)."""
-    return (
-        "I set three alarms. The first one quit. "
-        "The second joined a union. "
-        "The third is still in negotiations, "
-        "and I am its only member."
-    )
-
-
-def _validate(text):
-    """Check the gate: one line, 1-200 chars, not only whitespace."""
-    if not text or text != text.strip():
-        return False
-    if "\n" in text or "\r" in text:
-        return False
-    return 1 <= len(text) <= 200
-
-
-def _write_and_verify(text, path):
-    """Write text to path, then read it back and confirm it round-trips."""
-    # A trailing newline is written so the file ends cleanly for tools that
-    # expect one, but it is not part of the entry: verification strips only
-    # that newline back off before comparing, so the entry itself stays one
-    # line of exactly the validated text.
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(text + "\n")
-    with open(path, encoding="utf-8") as handle:
-        written = handle.read()
-    return written.rstrip("\n") == text
-
-
-def main():
-    """Validate the line, write it, verify the write, report the size."""
-    text = _entry_text()
-    if not _validate(text):
-        print("entry failed validation", file=sys.stderr)
-        return 1
-    if not _write_and_verify(text, "/output/entry.txt"):
-        print("entry write verification failed", file=sys.stderr)
-        return 1
-    print(f"wrote {len(text)} chars to /output/entry.txt")
-    return 0
+def main() -> None:
+    assert 1 <= len(EXCUSE) <= 200, len(EXCUSE)
+    assert "\n" not in EXCUSE
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+    with open(OUTPUT_PATH, "w", encoding="utf-8") as handle:
+        handle.write(EXCUSE + "\n")
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
